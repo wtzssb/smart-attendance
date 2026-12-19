@@ -1,0 +1,3 @@
+<%@ page pageEncoding="UTF-8" %>
+<aside><div class="brand"><i>✓</i><b>智慧考勤</b></div><nav id="nav"></nav><footer>本地演示版 · 1.0</footer></aside>
+<header><button onclick="document.body.classList.toggle('fold');setTimeout(resize,250)">☰</button><span>工作空间　/　<strong id="crumb">首页</strong></span><div class="grow"></div><time></time><details><summary><span id="avatar"></span><c:out value="${who}"/>　<c:choose><c:when test="${role==1}">系统管理员</c:when><c:when test="${role==2}">部门负责人</c:when><c:otherwise>普通员工</c:otherwise></c:choose> ▾</summary><div><button onclick="go('profile')">个人中心</button><button onclick="logout()">退出登录</button></div></details></header>

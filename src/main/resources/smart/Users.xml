@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="smart.Users">
+ <resultMap id="person" type="smart.Users$Person">
+  <constructor>
+   <idArg column="id" javaType="_int"/><arg column="account" javaType="String"/><arg column="name" javaType="String"/>
+   <arg column="dept" javaType="_int"/><arg column="rid" javaType="_int"/><arg column="active" javaType="_int"/>
+   <arg column="phone" javaType="String"/><arg column="department" javaType="String"/><arg column="avatar" javaType="Integer"/><arg column="can_export" javaType="_int"/>
+  </constructor>
+ </resultMap>
+ <select id="people" resultMap="person">
+  select u.*,d.name department,r.can_export from sys_user u join sys_department d on u.dept=d.id join sys_role r on r.id=u.rid
+  <where>
+   <if test="id!=null">and u.id=#{id}</if>
+   <if test="dept!=null">and u.dept=#{dept}</if>
+   <if test="name!=null">and (u.name like concat('%',#{name},'%') or u.account like concat('%',#{name},'%'))</if>
+   <if test="a!=null">and u.since_day &lt;= #{b} and (u.until_day is null or u.until_day &gt; #{a})</if>
+  </where>
+  order by <choose><when test="byDept!=null">u.dept,u.id</when><otherwise>u.id</otherwise></choose>
+ </select>
+ <insert id="add">
+  insert into sys_user(account,name,dept,rid,pwd,since_day)
+  <trim prefix="values (" suffix=")" suffixOverrides=",">#{account},#{name},#{dept},#{rid},#{pwd},curdate(),</trim>
+ </insert>
+ <update id="edit">
+  update sys_user
+  <set>
+   <if test="name!=null">name=#{name},</if><if test="phone!=null">phone=#{phone},</if>
+   <if test="avatar!=null">avatar=#{avatar},</if><if test="pwd!=null">pwd=#{pwd},</if>
+   <if test="dept!=null">dept=#{dept},rid=#{rid},</if>
+   <if test="active!=null">active=#{active},until_day=if(#{active}=0,curdate(),null),</if>
+  </set> where id=#{id}
+ </update>
+ <delete id="removeEmpty">delete from sys_department where id=#{id} and not exists(select 1 from sys_user where dept=#{id})</delete>
+ <select id="punches" resultType="map">
+  select uid,cast(day_at as char) dy,cast(tin as char) ti,cast(tout as char) ot,flag from attendance_record
+  where day_at between #{a} and #{b} and uid in
+  <foreach collection="ids" item="x" open="(" close=")" separator=",">#{x}</foreach>
+ </select>
+</mapper>

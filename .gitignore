@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.env
+.env.*
+*.log
+*.war
+*.class
+*.jar
+*.dump
+*.zip
